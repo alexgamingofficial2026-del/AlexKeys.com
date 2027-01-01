@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
+<title>ALEX KEYS</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  background: radial-gradient(ellipse at top, #17243b, #080b12 70%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+}
+
+.container {
+  width: 100%;
+  max-width: 430px;
+  text-align: center;
+}
+
+.logo {
+  font-size: 39px;
+  font-weight: 900;
+  letter-spacing: 5px;
+  margin-bottom: 12px;
+}
+
+.logo span {
+  color: #55d6a0;
+}
+
+.subtitle {
+  color: #8491a5;
+  font-size: 11px;
+  letter-spacing: 4px;
+  margin-bottom: 38px;
+}
+
+.panel {
+  background: rgba(19,27,41,.96);
+  border: 1px solid #29384d;
+  border-radius: 22px;
+  padding: 30px 22px;
+  box-shadow: 0 20px 70px #0008;
+}
+
+.status {
+  display: inline-block;
+  background: #123528;
+  color: #69e5ae;
+  padding: 9px 14px;
+  border-radius: 30px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  margin-bottom: 25px;
+}
+
+h2 {
+  font-size: 24px;
+  margin-bottom: 12px;
+}
+
+.description {
+  color: #929eb0;
+  font-size: 13px;
+  line-height: 1.7;
+  margin-bottom: 28px;
+}
+
+button {
+  width: 100%;
+  border: none;
+  border-radius: 12px;
+  padding: 17px;
+  background: linear-gradient(135deg,#55d6a0,#239d76);
+  color: #06140e;
+  font-weight: 900;
+  font-size: 15px;
+  letter-spacing: 2px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .5;
+}
+
+.key-box {
+  display: none;
+  margin-top: 23px;
+  padding: 18px 12px;
+  background: #0a111d;
+  border: 1px solid #34516a;
+  border-radius: 12px;
+}
+
+.key-label {
+  color: #7d91a8;
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+#keyResult {
+  color: #65e8ae;
+  font-size: 14px;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+
+.copy {
+  margin-top: 14px;
+  background: #26364a;
+  color: white;
+  font-size: 12px;
+  padding: 13px;
+}
+
+.expiry {
+  color: #8d9bad;
+  font-size: 11px;
+  margin-top: 15px;
+}
+
+#error {
+  color: #ff7777;
+  font-size: 12px;
+  margin-top: 15px;
+}
+
+.footer {
+  color: #58677b;
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin-top: 28px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="logo">ALEX <span>KEYS</span></div>
+  <div class="subtitle">KEY GENERATION SYSTEM</div>
+
+  <div class="panel">
+
+    <div class="status">● SYSTEM ONLINE</div>
+
+    <h2>Get your access key</h2>
+
+    <p class="description">
+      Generate your personal access key.
+      Each key is valid for 24 hours and can
+      only be redeemed once.
+    </p>
+
+    <button id="getKey" onclick="getKey()">
+      GET KEY
+    </button>
+
+    <div class="key-box" id="keyBox">
+      <div class="key-label">YOUR ACCESS KEY</div>
+      <div id="keyResult"></div>
+
+      <button class="copy" onclick="copyKey()">
+        COPY KEY
+      </button>
+
+      <div class="expiry">
+        Expires 24 hours after generation.
+      </div>
+    </div>
+
+    <div id="error"></div>
+
+  </div>
+
+  <div class="footer">
+    ALEX KEYS © 2027
+  </div>
+
+</div>
+
+<script>
+const API = "https://alex-key.alexgamingpromax.workers.dev";
+
+async function getKey() {
+  const button = document.getElementById("getKey");
+  const box = document.getElementById("keyBox");
+  const result = document.getElementById("keyResult");
+  const error = document.getElementById("error");
+
+  button.disabled = true;
+  button.textContent = "GENERATING...";
+  error.textContent = "";
+  box.style.display = "none";
+
+  try {
+    const response = await fetch(API + "/generate");
+    if (!response.ok) throw new Error("Server error");
+
+    const data = await response.json();
+    if (!data.success || !data.key) {
+      throw new Error("Generation failed");
+    }
+
+    result.textContent = data.key;
+    box.style.display = "block";
+
+  } catch (e) {
+    error.textContent = "Unable to generate your key. Please try again.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "GET KEY";
+  }
+}
+
+async function copyKey() {
+  const key = document.getElementById("keyResult").textContent;
+
+  try {
+    await navigator.clipboard.writeText(key);
+    const button = document.querySelector(".copy");
+    button.textContent = "COPIED!";
+
+    setTimeout(() => {
+      button.textContent = "COPY KEY";
+    }, 1800);
+  } catch (e) {
+    alert("Please copy your key manually.");
+  }
+}
+</script>
+
+</body>
+</html>
